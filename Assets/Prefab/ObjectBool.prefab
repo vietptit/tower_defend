@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7722496220507033200
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4046706067456387629}
+  - component: {fileID: 7508265932210276013}
+  m_Layer: 0
+  m_Name: ObjectBool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4046706067456387629
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7722496220507033200}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.78336, y: 0.5, z: 5.96241}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7508265932210276013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7722496220507033200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ebe1323cab0bd242898a03b5c17d567, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectPoolingManager
+  prefabs:
+  - {fileID: 3489302785332296648, guid: ca76a4681bf9cbb4aba00db75000989f, type: 3}
+  - {fileID: 8499521801682571575, guid: 4a0ce9d5978c6cd4fb74e840dbd2d08e, type: 3}
+  - {fileID: 7849267535666859345, guid: e2cd84a6a9059004cb431902161efb63, type: 3}
+  - {fileID: 3010772417978478817, guid: 9ca0e9fdf43edfd4ba757dd8a14ef9cc, type: 3}
+  - {fileID: 3341268958763053838, guid: 58af45622da6c414f92fa275236a3fd9, type: 3}
+  - {fileID: 3734872288854762736, guid: 8d5320b1ce86c9b4db70e60e2a6fef7a, type: 3}
+  - {fileID: 1504191877299419532, guid: de9e68cffec845e42b77fcd1a39744f9, type: 3}
+  - {fileID: 4884066124489143578, guid: 1da1db87d4ca94f49bacf913f41e1469, type: 3}
+  - {fileID: 5879682554978543258, guid: ffb22dbda9cbd624883082b3e99f69f3, type: 3}
+  - {fileID: 5241068961918881406, guid: cf76d88c7379af547b7a53927bfef87b, type: 3}
+  - {fileID: 1134129239631916, guid: 7e48ba6b1b968764490bbc70b66e3fe1, type: 3}
+  - {fileID: 3458493312949046059, guid: 2d6d11b868517ba42a3f6fb671bd4d46, type: 3}
+  - {fileID: 2102174100111612447, guid: 9f0fdfb59180d0d4d8930b7f790354a7, type: 3}
+  defaultCapacity: 20
+  maxPoolSize: 200
