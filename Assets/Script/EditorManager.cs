@@ -52,7 +52,7 @@ public class EditorManager : MonoBehaviour
     void Start()
     {
         
-        DOTween.SetTweensCapacity(2000, 100);
+        DOTween.SetTweensCapacity(1000, 100);
 
         if (Test.instance != null)
         {
@@ -95,8 +95,12 @@ public class EditorManager : MonoBehaviour
         for (int i = 0; i < tileSlots.Count; i++)
         {       
             float delayTime = 0.3f + (i * staggerTime); 
+            TileSlot currentSlot = tileSlots[i]; 
             
-            s.Insert(delayTime, tileSlots[i].transform.DOLocalMoveY(yPosDown, singleTileDuration).SetEase(Ease.InOutSine));
+            s.InsertCallback(delayTime, () => currentSlot.SetDissolveRightToLeft(singleTileDuration));
+            
+            float dropDelay = delayTime + singleTileDuration ;
+            s.Insert(dropDelay, currentSlot.transform.DOLocalMoveY(yPosDown, singleTileDuration * 0.2f).SetEase(Ease.InSine));
         }
 
         s.AppendCallback(() => isRunningAnimation=false);
@@ -117,8 +121,12 @@ public class EditorManager : MonoBehaviour
         s.AppendCallback(() => isRunningAnimation=true);
         for (int i = 0; i < tileSlots.Count; i++)
         {       
-            s.Insert(i * staggerTime, tileSlots[i].transform.DOLocalMoveY(0, singleTileDuration).SetEase(Ease.InOutSine));
+            TileSlot currentSlot = tileSlots[i]; 
+            currentSlot.HideInstantly(); 
+            s.Insert(i * staggerTime, currentSlot.transform.DOLocalMoveY(0, 0.1f));
+            s.InsertCallback(i * staggerTime, () => currentSlot.SetDissolveLeftToRight(singleTileDuration));
         }
+        
         foreach(var hit in Portals) 
         {
             s.Insert(staggerTime*tileSlots.Count+singleTileDuration, hit.transform.DOLocalMoveY(0, 1f));
@@ -141,6 +149,8 @@ public class EditorManager : MonoBehaviour
                 BuildNavMesh();
             }
         });
+
+
     }
     
 

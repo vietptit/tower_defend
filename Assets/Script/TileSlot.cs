@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -20,16 +21,19 @@ public class TileSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     bool isOccupied = false;
     MainMenuManager mainMenuManager;
+    Renderer myRenderer;
 
     void Awake()
     {
         // Lấy Component 1 lần duy nhất khi vừa sinh ra để tối ưu vòng đời game
         meshRenderer = GetComponent<MeshRenderer>();
         meshFilter = GetComponent<MeshFilter>();
+        myRenderer = GetComponent<Renderer>();
     }
 
     void Start() 
     {
+        
         mainMenuManager = MainMenuManager.instance;
         if (editorManager == null)
         {
@@ -197,4 +201,55 @@ public class TileSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             InitialTileSlotGroup(cardRowManager);
         }
     }
+
+   public void HideInstantly()
+    {
+        Renderer[] allRenderers = GetComponentsInChildren<Renderer>(true); 
+        foreach (Renderer r in allRenderers)
+        {
+            foreach (Material mat in r.materials)
+            {
+              
+                if (mat.HasProperty("_DissolveProgress"))
+                {
+                    mat.SetFloat("_DissolveProgress", 1f);
+                }
+            }
+        }
+    }
+
+    public void SetDissolveRightToLeft(float timeDuration)
+    { 
+        Renderer[] allRenderers = GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer r in allRenderers)
+        {
+            foreach (Material mat in r.materials)
+            {
+                if (mat.HasProperty("_DissolveProgress"))
+                {
+                    mat.DOKill(); 
+                    mat.SetFloat("_DissolveProgress", 0f);
+                    mat.DOFloat(1f, "_DissolveProgress", timeDuration);
+                }
+            }
+        }
+    }
+
+    public void SetDissolveLeftToRight(float timeDuration)
+    {
+        Renderer[] allRenderers = GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer r in allRenderers)
+        {
+            foreach (Material mat in r.materials)
+            {
+                if (mat.HasProperty("_DissolveProgress"))
+                {
+                    mat.DOKill();
+                    mat.SetFloat("_DissolveProgress", 1f); 
+                    mat.DOFloat(0f, "_DissolveProgress", timeDuration);
+                }
+            }
+        }
+    }
+
 }
