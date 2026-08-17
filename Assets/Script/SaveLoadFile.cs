@@ -25,6 +25,8 @@ class WaveEnemyData
 class ListEnemyWave
 {
     public List<WaveEnemyData> waveEnemies = new List<WaveEnemyData>();
+    public List<TileData> dynamicTiles = new List<TileData>(); 
+    public List<PortalData> dynamicPortals = new List<PortalData>();
 }
 
 
@@ -143,7 +145,27 @@ public class SaveLoadFile: MonoBehaviour
 
     private static void SaveReSource(LevelData levelData)
     {
-        levelData.Resource = InGameUI.instance.GetReSource();
+       
+        if (InGameUI.instance != null)
+        {
+            levelData.Resource = InGameUI.instance.GetReSource();
+        }
+        else
+        {
+            
+            InGameUI ui = FindAnyObjectByType<InGameUI>(FindObjectsInactive.Include);
+            
+            if (ui != null)
+            {
+                levelData.Resource = ui.resourceNum; 
+                Debug.Log($"Đã lấy tài nguyên khởi điểm từ Editor: {levelData.Resource}");
+            }
+            else
+            {
+                Debug.LogWarning("Không tìm thấy InGameUI trên Scene. Gán tài nguyên mặc định = 0.");
+                levelData.Resource = 0; 
+            }
+        }
     }
 
     private void SaveCards(LevelData levelData)
@@ -185,19 +207,47 @@ public class SaveLoadFile: MonoBehaviour
         foreach (var hit in enemyWaves)
         {
             ListEnemyWave listEnemyWave = new ListEnemyWave();
+            
             foreach (var x in hit.enemyWaveDetails)
             {
-                if (x.enemyPrefab == null)
-                {
-                    Debug.LogWarning("Bỏ qua 1 enemy trong wave vì enemyPrefab đang null (chưa gán prefab hoặc EnemyHolder load lỗi)!");
-                    continue; // bỏ qua thay vì crash
-                }
+                if (x.enemyPrefab == null) continue;
                 WaveEnemyData w = new WaveEnemyData();
                 w.id = x.enemyPrefab.id;
                 w.num = x.num;
                 w.timeBettweenWave = x.timeBettweenWave;
                 listEnemyWave.waveEnemies.Add(w);
             }
+
+            if (hit.tileSlotsParent != null)
+            {
+                
+                TileSlot[] waveTiles = hit.tileSlotsParent.GetComponentsInChildren<TileSlot>(true);
+                foreach (var t in waveTiles)
+                {
+                    TileData td = new TileData { id = t.tileID, posX = t.transform.position.x, 
+                                                    posY = t.transform.position.y, 
+                                                    posZ = t.transform.position.z, 
+                                                    degreeY = t.transform.eulerAngles.y };
+                    listEnemyWave.dynamicTiles.Add(td);
+                }
+
+         
+                PortalManager[] wavePortals = hit.tileSlotsParent.GetComponentsInChildren<PortalManager>(true);
+                foreach (var p in wavePortals)
+                {
+                    p.AddWayPoint_SaveFile();
+                    PortalData pd = new PortalData { id = p.id, 
+                                                    pos = p.transform.position, 
+                                                        yRot = p.transform.eulerAngles.y };
+                    foreach (var wp in p.GetListWayPoint())
+                    {
+                        WavePointSF wpf = new WavePointSF { pos = wp.transform.position };
+                        pd.wavePoints.Add(wpf);
+                    }
+                    listEnemyWave.dynamicPortals.Add(pd);
+                }
+            }
+
             levelData.enemyDatas.Add(listEnemyWave);
         }
     }
@@ -306,35 +356,56 @@ public class SaveLoadFile: MonoBehaviour
     private void LoadEnemy(EnemyHolder enemyHolder, LevelData levelData)
     {
         if (waveManager != null) waveManager.ClearData();
-        if (enemyHolder == null || levelData == null)
+        if (enemyHolder == null || levelData == null) return;
+
+        for (int i = 0; i < levelData.enemyDatas.Count; i++)
         {
-            Debug.LogWarning("LoadEnemy bị gọi khi holder hoặc data đã null — có thể do tween cũ chưa kill khi đổi level.");
-            return;
-        }
-        foreach (var hit in levelData.enemyDatas)
-        {
-            Debug.Log("Load enemy");
+            var hit = levelData.enemyDatas[i];
             EnemyWave enemyWave = new EnemyWave();
+            
             foreach (var x in hit.waveEnemies)
             {
-                Debug.Log("Load enemy2");
-                try
+                EnemyWaveDetail e = new EnemyWaveDetail();
+                e.enemyPrefab = GetEnemyPrefabByID(x.id, enemyHolder);
+                e.timeBettweenWave = x.timeBettweenWave;
+                e.num = x.num;
+                enemyWave.enemyWaveDetails.Add(e);
+            }
+
+            
+            if (hit.dynamicTiles.Count > 0 || hit.dynamicPortals.Count > 0)
+            {
+                GameObject waveParent = new GameObject("Wave_" + i + "_Parent");
+                waveParent.transform.SetParent(waveManager.transform);
+                waveParent.SetActive(false);
+                enemyWave.tileSlotsParent = waveParent.transform;
+
+                foreach (var td in hit.dynamicTiles)
                 {
-                    EnemyWaveDetail e = new EnemyWaveDetail();
-                    e.enemyPrefab = GetEnemyPrefabByID(x.id, enemyHolder);
-                    e.timeBettweenWave = x.timeBettweenWave;
-                    e.num = x.num;
-                    enemyWave.enemyWaveDetails.Add(e);
-                    Debug.Log("id " + x.id + " num:" + x.num);
+                    GameObject tilePrefab = GetTilePrefabByID(td.id, tileHolder);
+                    GameObject newTile = Instantiate(tilePrefab, 
+                                            new Vector3(td.posX, td.posY, td.posZ), 
+                                            Quaternion.Euler(0, td.degreeY, 0), 
+                                            waveParent.transform);
+
+                    TileSlot ts = newTile.GetComponent<TileSlot>();
+                    if (ts == null) ts = newTile.AddComponent<TileSlot>();
+                    ts.tileID = td.id;
+                    ts.SetUp(editorManager);
                 }
-                catch (Exception ex)
+
+    
+                foreach (var pd in hit.dynamicPortals)
                 {
-                    Debug.LogError("Crash tại vòng lặp enemy: " + ex.Message + "\n" + ex.StackTrace);
+                    PortalManager portalPrefab = GetPortalPrefabByID(pd.id, portalHolder);
+                    PortalManager newPortal = Instantiate(portalPrefab, pd.pos, 
+                                                Quaternion.Euler(0, pd.yRot, 0), 
+                                                        waveParent.transform);
+                    newPortal.SetListWayPoints(pd.wavePoints);
                 }
             }
+
             if (waveManager != null) waveManager.AddEnemyWave(enemyWave);
-            else
-                Debug.Log("wavemanage == null");
         }
     }
 

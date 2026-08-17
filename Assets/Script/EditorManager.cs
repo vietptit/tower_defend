@@ -15,6 +15,7 @@ public enum ScreenState
 
 public class EditorManager : MonoBehaviour
 {
+    public static EditorManager instance;
     public TileSlot prefabTile;
     [SerializeField] int widthNum;
     [SerializeField] int length;
@@ -35,6 +36,16 @@ public class EditorManager : MonoBehaviour
     
     void Awake()
     {
+        if(instance==null)
+        {
+            instance=this;
+
+        }
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
         mainMenuManager=MainMenuManager.instance;
     
         navMeshSurface= GetComponent<NavMeshSurface>();
@@ -107,8 +118,10 @@ public class EditorManager : MonoBehaviour
         
         s.OnComplete(() => 
         {
+            if(!newLevelNext.Equals(""))
+                UpDateAnimationNextLevel(newLevelNext);
+            
             Debug.Log("Đã kéo xuống xong toàn bộ (Cổng trước, Gạch sau)!");
-            UpDateAnimationNextLevel(newLevelNext);
         });
     }
 

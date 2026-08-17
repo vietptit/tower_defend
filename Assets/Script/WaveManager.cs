@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,8 +16,11 @@ public class EnemyWaveDetail
 [Serializable]
 public class EnemyWave
 {
-    public List<EnemyWaveDetail> enemyWaveDetails= new List<EnemyWaveDetail>();   
+    public List<EnemyWaveDetail> enemyWaveDetails= new List<EnemyWaveDetail>();  
+    public Transform tileSlotsParent;  
 }
+
+
 
 
 public class WaveManager : MonoBehaviour
@@ -59,6 +63,87 @@ public class WaveManager : MonoBehaviour
 
     }
 
+    public void StartTileSlots()
+    {
+        Sequence s = DOTween.Sequence();
+        
+        
+        if (currentWaveDetailIndex < enemyWaveDetail.Count && enemyWaveDetail[currentWaveDetailIndex].tileSlotsParent != null)
+        {
+            Transform _parent = enemyWaveDetail[currentWaveDetailIndex].tileSlotsParent;
+            _parent.gameObject.SetActive(true);
+
+            
+            PortalManager[] newPortalsInWave = _parent.GetComponentsInChildren<PortalManager>();
+            foreach (var p in newPortalsInWave)
+            {
+                if (!portalManagers.Contains(p))
+                {
+                   
+                    p.transform.SetParent(portalManagers[0].transform.parent); 
+                    portalManagers.Add(p);
+                    EditorManager.instance.AddPortal(p);
+                }
+            }
+           
+
+            TileSlot[] newTiles = _parent.GetComponentsInChildren<TileSlot>();
+            List<TileSlot> currents = EditorManager.instance.tileSlots;
+
+            List<TileSlot> tileSlotToAdd = new List<TileSlot>();
+            List<TileSlot> tileSlotToRemove = new List<TileSlot>();
+
+            float delayTime = 0f;
+
+            foreach (TileSlot newTile in newTiles)
+            {
+               
+                TileSlot oldTile = currents.Find(t => 
+                    Mathf.Abs(t.transform.position.x - newTile.transform.position.x) < 0.2f && 
+                    Mathf.Abs(t.transform.position.z - newTile.transform.position.z) < 0.2f);
+
+                if (oldTile != null && oldTile.tileID != newTile.tileID)
+                {
+                    Vector3 newTilePos = newTile.transform.localPosition;
+                    newTile.transform.localPosition = new Vector3(newTilePos.x, -4f, newTilePos.z);
+                    
+                  
+                    newTile.transform.SetParent(EditorManager.instance.transform);
+
+                    s.Insert(delayTime, oldTile.transform.DOMoveY(-4f, 0.5f));
+                    s.Insert(delayTime + 0.3f, newTile.transform.DOMoveY(0f, 0.5f));
+
+                    tileSlotToAdd.Add(newTile);
+                    tileSlotToRemove.Add(oldTile);
+
+                    delayTime += 0.1f; 
+                }
+                else
+                {
+                    newTile.gameObject.SetActive(false); 
+                }
+            }
+
+            foreach (var oldT in tileSlotToRemove)
+            {
+                currents.Remove(oldT);
+                Destroy(oldT.gameObject, 3f);
+            }
+            foreach (var newT in tileSlotToAdd)
+            {
+                currents.Add(newT);
+            }
+
+            s.OnComplete(() =>
+            {
+                Debug.Log("Đã đổi gạch và thêm Portal xong! Tiến hành Spawn Enemy...");
+                EditorManager.instance.BuildNavMesh(); 
+              
+            });
+        }
+    
+       
+    }
     
 
     IEnumerator spawnEnemy()

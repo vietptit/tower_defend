@@ -126,7 +126,7 @@ public class TileSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        
+        if (editorManager == null || mainMenuManager == null) return;
         if (isOccupied || editorManager.isRunningAnimation||mainMenuManager.typeMenu.Equals(TypeMenu.Menu)) return; 
         
         // Nhô lên khi rê chuột vào (trừ đường đi)
@@ -139,6 +139,7 @@ public class TileSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (editorManager == null || mainMenuManager == null) return;
         if (isOccupied || editorManager.isRunningAnimation||mainMenuManager.typeMenu.Equals(TypeMenu.Menu)) return; 
         if (isClick) return; // Đã click thì đứng yên
         
@@ -161,7 +162,9 @@ public class TileSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        SoundManager.instance.PlayAudioPound();
+        if (editorManager == null || mainMenuManager == null) return;
+        if(SoundManager.instance!=null)
+            SoundManager.instance.PlayAudioPound();
         if (isOccupied || editorManager.isRunningAnimation||mainMenuManager.typeMenu.Equals(TypeMenu.Menu)) return; 
         if (gameObject.layer.Equals(LayerMask.NameToLayer("Road"))) return; // Block click nếu là đường hoặc đã bị chiếm
         
@@ -251,5 +254,8 @@ public class TileSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             }
         }
     }
+
+    public Tween DoLocaly(float y) => transform.DOLocalMoveY(y,.3f);
+
 
 }

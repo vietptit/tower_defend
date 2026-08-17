@@ -126,6 +126,7 @@ public class InGameUI : MonoBehaviour
         cardSelector=FindAnyObjectByType<CardSelector>();
         originalPositionUINextWave= UINextWave.anchoredPosition;
 
+
         loseGameCanvas.gameObject.SetActive(false);
         canvasGroupLoseGame=loseGameCanvas.GetComponent<CanvasGroup>();
         canvasGroupLoseGame.alpha=0;
@@ -155,12 +156,6 @@ public class InGameUI : MonoBehaviour
                 
             }
         }
-
-        if (Keyboard.current.pKey.wasPressedThisFrame)
-        {
-            MoveBack_UITime(1f);
-        }
-
     }
 
     public void StartingGameUI() // khi người chơi chọn màn thì ngay lập tức UI sổ xuống, đếm giờ
@@ -173,11 +168,12 @@ public class InGameUI : MonoBehaviour
             MoveUIDown(1f);
             
             Debug.Log("bắt đầu một wave mới");
+            FindFirstObjectByType<WaveManager>().StartTileSlots();
             cardSelector.ApplyCardSettings();
         }
     }
 
-    private void MoveUI_Timeup(float duration) // ui time cho di chuyen len tren
+    public void MoveUI_Timeup(float duration) // ui time cho di chuyen len tren
     {
         Vector2 targetPosition = new Vector2(156.45f, 341f);
         UINextWave.DOAnchorPos(targetPosition, duration).SetEase(Ease.OutCubic);
